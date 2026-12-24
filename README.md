@@ -2,6 +2,8 @@
 
 A Claude Code plugin that edits video with [EffectCraft](https://github.com/storytold/effectcraft). Describe the video you want; Claude looks at your footage, writes an edit plan, builds a real EffectCraft project, checks frames, and exports. You can open the project in EffectCraft and carry on by hand at any time.
 
+> effectcraft-video is an independent plugin. It is not affiliated with or endorsed by EffectCraft, ArtCraft, Majed video, or Majed Alzaabi. All product and project names belong to their respective owners.
+
 <div dir="rtl">
 
 **بالعربي:** بلقن لـ Claude Code يمنتج الفيديو داخل EffectCraft. توصف الفيديو اللي تبيه، وكلود يشوف مقاطعك، يقص ويركّب الكابشن والعناوين والمؤثرات والألوان، ويصدّر. المشروع يبقى قابل للتعديل بيدك. يشتغل على الماك.
@@ -65,3 +67,5 @@ EffectCraft's MCP server is optional. With it, Claude can also try things intera
 ## Licence
 
 MIT. EffectCraft, ffmpeg, Whisper and Majed video are separate projects with their own licences; this plugin runs them if you have them and includes none of their code.
+
+Majed video, by Majed Alzaabi, is an optional external dependency licensed under MIT. This plugin does not include Majed video code; it only runs an installed copy when available. EffectCraft, ffmpeg, and Whisper are also separate projects with their own licences and are not included in this plugin.
