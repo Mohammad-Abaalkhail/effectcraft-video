@@ -1,7 +1,7 @@
 {
   "name": "effectcraft-video",
-  "version": "0.3.1",
-  "description": "Edit videos with EffectCraft: cut and assemble clips, add captions (including Arabic and other right-to-left text), titles, motion graphics, colour and effects, then export and check the result. Every edit stays an editable EffectCraft project. Works with the Majed video plugin for beat-synced montage and Arabic transcription. effectcraft-video is an independent plugin. It is not affiliated with or endorsed by EffectCraft, ArtCraft, Majed video, or Majed Alzaabi. All product and project names belong to their respective owners. Majed video, by Majed Alzaabi, is an optional external dependency licensed under MIT. This plugin does not include Majed video code; it only runs an installed copy when available. EffectCraft, ffmpeg, and Whisper are also separate projects with their own licences and are not included in this plugin.",
+  "version": "0.3.2",
+  "description": "Edit videos with EffectCraft: cuts, captions (Arabic included), titles, motion graphics, colour and effects. effectcraft-video is an independent plugin. It is not affiliated with or endorsed by EffectCraft, ArtCraft, Majed video, or Majed Alzaabi. All product and project names belong to their respective owners. Majed video, by Majed Alzaabi, is an optional external dependency licensed under MIT. This plugin does not include Majed video code; it only runs an installed copy when available.",
   "author": {
     "name": "Mohammad Ahmad Abaalkhail"
   },
