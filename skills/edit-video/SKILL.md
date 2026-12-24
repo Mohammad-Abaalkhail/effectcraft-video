@@ -1,6 +1,6 @@
 ---
 name: edit-video
-description: Edit video with EffectCraft - cut, trim, reorder and join clips, change speed, reframe to vertical/square, add transitions, music, titles and captions, then export and check the file. Use when the user wants to edit a video, make a reel, short, ad, montage, trailer or slideshow from clips or photos, combine or trim footage, resize a video for social media, put music under a video, or continue an EffectCraft (.ecproj) edit. Also: مونتاج بإفكت كرافت، مشروع قابل للتعديل، مونتاج على الإيقاع مع مؤثرات وألوان.
+description: "Edit video with EffectCraft - cut, trim, reorder and join clips, change speed, reframe to vertical/square, add transitions, music, titles and captions, then export and check the file. Use when the user wants to edit a video, make a reel, short, ad, montage, trailer or slideshow from clips or photos, combine or trim footage, resize a video for social media, put music under a video, or continue an EffectCraft (.ecproj) edit. Also: مونتاج بإفكت كرافت، مشروع قابل للتعديل، مونتاج على الإيقاع مع مؤثرات وألوان."
 argument-hint: "[footage folder or files] [what to make]"
 ---
 
