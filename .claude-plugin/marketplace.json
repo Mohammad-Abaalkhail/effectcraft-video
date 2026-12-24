@@ -1,0 +1,12 @@
+{
+  "name": "effectcraft-video",
+  "owner": { "name": "Mohammad Ahmad Abaalkhail" },
+  "description": "Edit video with EffectCraft from Claude Code",
+  "plugins": [
+    {
+      "name": "effectcraft-video",
+      "source": "./",
+      "description": "Edit videos with EffectCraft: cuts, captions (Arabic included), titles, motion graphics, colour and effects"
+    }
+  ]
+}

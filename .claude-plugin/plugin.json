@@ -1,0 +1,19 @@
+{
+  "name": "effectcraft-video",
+  "version": "0.2.0",
+  "description": "Edit videos with EffectCraft: cut and assemble clips, add captions (including Arabic and other right-to-left text), titles, motion graphics, colour and effects, then export and check the result. Every edit stays an editable EffectCraft project. Works with the Majed video plugin for beat-synced montage and Arabic transcription.",
+  "author": {
+    "name": "Mohammad Ahmad Abaalkhail"
+  },
+  "keywords": [
+    "video",
+    "editing",
+    "effectcraft",
+    "motion-graphics",
+    "captions",
+    "color-grading"
+  ],
+  "license": "MIT",
+  "homepage": "https://github.com/Mohammad-Abaalkhail/effectcraft-video",
+  "repository": "https://github.com/Mohammad-Abaalkhail/effectcraft-video"
+}
