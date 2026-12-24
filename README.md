@@ -10,6 +10,8 @@ A Claude Code plugin that edits video with [EffectCraft](https://github.com/stor
 
 </div>
 
+Also available free on [Agensi](https://www.agensi.io/skills/effectcraft-video-arabic-caption-video-editing).
+
 ## Install
 
 In the Claude app: **Settings > Plugins > Add > Add marketplace**, paste `Mohammad-Abaalkhail/effectcraft-video`, then add **effectcraft-video**.
