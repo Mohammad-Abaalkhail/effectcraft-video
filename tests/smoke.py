@@ -73,6 +73,31 @@ def every_option(tmp):
     return "edit with every option, export, protection of hand edits"
 
 
+def long_export(tmp):
+    """A long export is made in parts, resumes, and has every frame."""
+    folder = os.path.join(tmp, "long")
+    os.makedirs(folder)
+    write(os.path.join(folder, "p.json"), {"name": "p", "size": [320, 180], "clips": [{"file": "../wide.mp4"}]})
+    script("build_edit.py", os.path.join(folder, "p.json"))
+    code = ("import sys; sys.path.insert(0, sys.argv.pop(1)); import render; "
+            "render.PART_SECONDS, render.LONG_SECONDS = 1, 2; render.main()")
+    out = os.path.join(folder, "p.mp4")
+    command = [sys.executable, "-c", code, os.path.join(ROOT, "scripts"), os.path.join(folder, "p.ecproj"), "--out", out]
+    running = subprocess.Popen(command, stdout=subprocess.PIPE, text=True, env=ENV)
+    for line in running.stdout:
+        if line.startswith("part 2"):
+            break
+    running.kill()
+    running.wait()
+    assert not os.path.exists(out), "stopped too late to test resuming"
+    again = subprocess.run(command, capture_output=True, text=True, env=ENV)
+    assert again.returncode == 0 and "part 2 of 4 already there" in again.stdout, again.stdout + again.stderr
+    frames = subprocess.run(["ffprobe", "-v", "error", "-count_frames", "-select_streams", "v", "-show_entries",
+                             "stream=nb_read_frames", "-of", "csv=p=0", out], capture_output=True, text=True).stdout.strip()
+    assert frames == "120" and not os.path.exists(out + ".parts"), frames
+    return "a long export, interrupted and resumed"
+
+
 def documented_plan(tmp):
     folder = os.path.join(tmp, "docs", "edit")
     os.makedirs(folder)
@@ -208,7 +233,7 @@ def main():
     with tempfile.TemporaryDirectory(prefix="ecsmoke-") as tmp:
         media(tmp)
         with ThreadPoolExecutor(3) as pool:
-            for job in [pool.submit(t, tmp) for t in (every_option, majed, layers_and_words, looking, documented_plan, recipes, refusals)]:
+            for job in [pool.submit(t, tmp) for t in (every_option, long_export, majed, layers_and_words, looking, documented_plan, recipes, refusals)]:
                 try:
                     print("ok   ", job.result())
                 except Exception as err:  # report every failure, then exit 1

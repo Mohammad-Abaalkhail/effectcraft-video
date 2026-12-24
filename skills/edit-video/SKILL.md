@@ -36,7 +36,8 @@ If the user has it (`majed.py status`), its engine does what EffectCraft cannot:
 
 6. **Show the user** before a long export: the frames image, or a quick draft with `render.py --preset draft`. Give the timeline in a few lines.
 
-7. **Export** with `render.py F.ecproj --loudness -14`. Open the contact sheet it prints and read its warnings before saying the video is done. Graded or effect-heavy edits render slower than real time: for anything over about a minute, time a 5-second section first (`--preset web --start 0 --end 5 --out <temp file>`), tell the user the estimate, and run the export in the background.
+7. **Export** with `render.py F.ecproj --loudness -14`. Open the contact sheet it prints and read its warnings before saying the video is done. Exports are often slower than real time, most of all with colour grading or 4K. For anything over about a minute, time a 5-second section first (`--start 0 --end 5 --out <temp file>`), tell the user the estimate, and run the export in the background.
+   **Long videos** (over 5 minutes) are exported in 2-minute parts, and the output says how long is left. If it is interrupted, run exactly the same command again: finished parts are kept. It keeps the Mac awake, but closing the lid still puts a laptop to sleep, so tell the user to leave it open and plugged in.
 
 8. **Report** the video path, the project path, length and size, anything you guessed, and any warning you left in.
 

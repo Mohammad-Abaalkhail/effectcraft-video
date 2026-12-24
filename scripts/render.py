@@ -6,14 +6,21 @@
   render.py F.ecproj --loudness -14           also bring sound to -14 LUFS (YouTube, Reels, TikTok)
   render.py F.ecproj --start 10 --end 20      part of it
 
+Exports over 5 minutes are made in 2-minute parts and joined. If one is interrupted, run the
+same command again: it carries on from the last finished part. The Mac is kept awake meanwhile.
+
 Presets: web (H.264), hevc, master (ProRes 422 HQ), alpha (ProRes 4444), draft, gif, audio (WAV).
 Prints a contact sheet path: look at it before calling the export finished.
 """
 import argparse
+import hashlib
 import json
 import os
 import re
+import shutil
 import subprocess
+import sys
+import time
 
 from ec_common import EditError, die, find_cli, need, probe, run_commands, timecode
 from probe import sheet
@@ -27,6 +34,72 @@ PRESETS = {
     "gif": (".gif", ["--format", "gif", "--resolution", "half"]),
     "audio": (".wav", ["--format", "wav"]),
 }
+
+
+PART_SECONDS, LONG_SECONDS = 120, 300
+AWAKE = ["caffeinate", "-i"] if sys.platform == "darwin" and shutil.which("caffeinate") else []
+
+
+def render(command):
+    """One EffectCraft render; returns its log."""
+    done = subprocess.run(AWAKE + command, capture_output=True, text=True)
+    if done.returncode:
+        raise EditError("render failed: " + (done.stderr or done.stdout).strip()[-600:])
+    return done.stderr + done.stdout
+
+
+def render_in_parts(command, project, out, span, fps):
+    """Render a long span as parts that survive an interruption, then join them without re-encoding.
+
+    Sound is rendered once for the whole span, so there is no click or gap where parts meet.
+    """
+    folder, ext = out + ".parts", os.path.splitext(out)[1]
+    frames, step = round((span[1] - span[0]) * fps), round(PART_SECONDS * fps)
+    key = hashlib.sha256(open(project, "rb").read() + json.dumps([command, span, step]).encode()).hexdigest()
+    stamp = os.path.join(folder, "made-from.txt")
+    os.makedirs(folder, exist_ok=True)
+    if not os.path.exists(stamp) or open(stamp).read() != key:
+        for name in os.listdir(folder):  # parts of an older version of the edit
+            if re.fullmatch(r"(making-)?(part-\d{4}|sound)\.\w+", name):
+                os.remove(os.path.join(folder, name))
+        with open(stamp, "w") as f:
+            f.write(key)
+
+    def piece(name, start, end, *flags):
+        path = os.path.join(folder, name)
+        if os.path.exists(path):
+            return path, False
+        making = os.path.join(folder, "making-" + name)
+        render(command + [*flags, "--out", making, "--start", f"{start:.6f}", "--end", f"{end:.6f}"])
+        os.replace(making, path)  # only a finished part gets the real name
+        return path, True
+
+    parts, count, began, fresh = [], -(-frames // step), time.time(), 0
+    for i in range(count):
+        a, b = span[0] + i * step / fps, span[0] + min((i + 1) * step, frames) / fps
+        path, new = piece(f"part-{i + 1:04}{ext}", a, b, "--audio", "off")
+        parts.append(path)
+        fresh += new
+        left = (time.time() - began) / fresh * (count - i - 1) / 60 if fresh else 0
+        print(f"part {i + 1} of {count} {'done' if new else 'already there'}"
+              + (f", about {left:.0f} min left" if new and i + 1 < count else ""), flush=True)
+    sound, _ = piece("sound.wav", span[0], span[1], "--format", "wav")
+    listing = os.path.join(folder, "parts.txt")
+    with open(listing, "w", encoding="utf-8") as f:
+        f.writelines("file '" + p.replace("'", "'\\''") + "'\n" for p in parts)
+    codec = ["-c:a", "pcm_s16le"] if ext == ".mov" else ["-c:a", "aac", "-b:a", "256k"]
+    joined = os.path.join(folder, "joined" + ext)
+    done = subprocess.run([need("ffmpeg"), "-v", "error", "-y", "-f", "concat", "-safe", "0", "-i", listing, "-i", sound,
+                           "-map", "0:v:0", "-map", "1:a:0?", "-c:v", "copy", *codec, "-t", f"{frames / fps:.6f}",
+                           "-movflags", "+faststart", joined], capture_output=True, text=True)
+    if done.returncode:
+        raise EditError("joining the parts failed (they are kept): " + done.stderr.strip()[-300:])
+    os.replace(joined, out)
+    for path in [*parts, sound, listing, stamp]:
+        os.remove(path)
+    if not os.listdir(folder):
+        os.rmdir(folder)
+    return time.time() - began
 
 
 def comp_info(project, comp):
@@ -126,17 +199,25 @@ def main():
         rate = args.bitrate or round(comp["width"] * comp["height"] * comp["frameRate"] * 0.00024 *
                                      (0.6 if args.preset == "hevc" else 1))
         flags = flags + ["--bitrate", str(max(2000, rate))]
+        # Joining and the loudness pass each need room for a second copy.
+        room = max(2000, rate) * 125 * (min(args.end or comp["duration"], comp["duration"]) - (args.start or 0)) * 2.2
+        free = shutil.disk_usage(os.path.dirname(out)).free
+        if room > free:
+            raise EditError(f"this export needs about {room / 1e9:.0f} GB free and there is {free / 1e9:.0f} GB")
     span = [args.start or 0, min(args.end or comp["duration"], comp["duration"])]
-    command = [find_cli(), "render", "--project", project, "--out", out, *flags,
-               "--start", str(span[0]), "--end", str(span[1])]
+    command = [find_cli(), "render", "--project", project, *flags]
     if args.comp:
         command += ["--comp", args.comp]
     if (span[1] - span[0]) * comp["frameRate"] > 300 and args.preset != "audio":
         command.append("--gpu")  # costs seconds to start; EffectCraft then keeps whichever is faster
-    done = subprocess.run(command, capture_output=True, text=True)
-    if done.returncode or not os.path.exists(out):
-        raise EditError("render failed: " + (done.stderr or done.stdout).strip()[-600:])
-    speed = re.search(r"export took ([\d.]+) s for (\d+) frames", done.stderr + done.stdout)
+    if span[1] - span[0] > LONG_SECONDS and args.preset not in ("audio", "gif"):
+        seconds = render_in_parts(command, project, out, span, comp["frameRate"])
+    else:
+        log = render(command + ["--out", out, "--start", str(span[0]), "--end", str(span[1])])
+        if not os.path.exists(out):
+            raise EditError("render made no file: " + log.strip()[-600:])
+        took = re.search(r"export took ([\d.]+) s", log)
+        seconds = float(took[1]) if took else 0
     if args.loudness is not None:
         normalise(out, args.loudness, span[1] - span[0])
     info, notes = check(out, comp, span[1] - span[0], args.sheet_dir or os.path.dirname(out))
@@ -144,7 +225,7 @@ def main():
     picture = f"{info['width']}x{info['height']} {info['codec']}, " if "width" in info else ""
     sound = f", {info['lufs']} LUFS, peak {info.get('peak')} dBFS" if "lufs" in info else ", no sound"
     print(f"exported: {out}")
-    print(f"  {picture}{info['duration']:.2f}s, {size:.1f} MB{sound}" + (f", rendered in {speed[1]}s" if speed else ""))
+    print(f"  {picture}{info['duration']:.2f}s, {size:.1f} MB{sound}" + (f", rendered in {seconds / 60:.0f} min" if seconds > 120 else f", rendered in {seconds:.1f}s"))
     if info.get("sheet"):
         print(f"  sheet: {info['sheet']}")
     for note in notes:

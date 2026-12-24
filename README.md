@@ -21,7 +21,7 @@ claude plugin install effectcraft-video@effectcraft-video
 
 Then open a new session and describe the video you want.
 
-> Early version (0.2): tested end to end with generated clips, not yet with a wide range of real footage. Please open an issue if something looks wrong.
+> Early version (0.3): tested end to end with generated clips, not yet with a wide range of real footage. Please open an issue if something looks wrong.
 
 ## Skills
 
@@ -60,7 +60,7 @@ EffectCraft's MCP server is optional. With it, Claude can also try things intera
 
 - Silence detection finds pauses, not meaning. Check talking cuts by ear.
 - Speed changes shift the pitch of a clip's sound.
-- Graded or effect-heavy edits export slower than real time.
+- Graded or effect-heavy edits export slower than real time. Exports over 5 minutes are made in parts, so an interrupted one carries on where it stopped.
 
 ## Licence
 
